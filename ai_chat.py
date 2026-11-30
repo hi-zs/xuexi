@@ -1,4 +1,4 @@
-# 第一个 AI 程序：调用 DeepSeek 大模型对话
+# 第一个 AI 程序：调用 DeepSeek 大模型对话（带记忆版）
 import requests
 
 # 1. 从 .env 文件读取 API Key
@@ -21,7 +21,10 @@ headers = {
     "Content-Type": "application/json",
 }
 
-# 4. 循环对话，直到用户输入"退出"
+# 4. 用来记住历史对话的列表（放循环外面，这样每次循环都能累加）
+messages = []
+
+# 5. 循环对话，直到用户输入"退出"
 while True:
     # 获取用户输入
     question = input("\n你：")
@@ -29,12 +32,13 @@ while True:
         print("再见！")
         break
 
-    # 打包请求
+    # 把用户这句话，记进历史
+    messages.append({"role": "user", "content": question})
+
+    # 打包请求：把整个历史 messages 发过去（这就是"记忆"）
     data = {
         "model": "deepseek-chat",
-        "messages": [
-            {"role": "user", "content": question}
-        ],
+        "messages": messages,
     }
 
     # 发送请求
@@ -44,3 +48,6 @@ while True:
     result = response.json()
     answer = result["choices"][0]["message"]["content"]
     print("AI 回答：", answer)
+
+    # 把 AI 的回答，也记进历史（这样下一轮 AI 就知道自己刚才说了啥）
+    messages.append({"role": "assistant", "content": answer})
