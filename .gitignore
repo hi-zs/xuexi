@@ -18,6 +18,9 @@ records.txt
 # 知识库源文件（RAG项目的知识，需要提交）
 !重庆景点.txt
 
+# 依赖清单（必须提交，别人照着装环境）
+!requirements.txt
+
 # 向量库运行时数据（提交没意义，本机重新生成即可）
 我的知识库/
 vectors.json
