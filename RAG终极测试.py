@@ -29,6 +29,15 @@ def get_embedding(text):
     result = json.loads(response.text)
     return result["data"][0]["embedding"]
 
+def chunk(text, chunk_size, overlap):
+    # 作用:把一篇长文切成固定长度、且有重叠的小段(防止一句话被切断)
+    step = chunk_size - overlap          # 步长 = 块长 - 重叠量(关键公式)
+    result = []                          # 装切好的段
+    for start in range(0, len(text), step):   # 起点每次跳"步长"
+        paragraph = text[start : start + chunk_size]   # 从起点切"块长"个字
+        result.append(paragraph)
+    return result
+
 def ask_ai(question,context_text):
     context = "\n".join(context_text)
     system_content = (
@@ -77,20 +86,19 @@ collection = client.get_or_create_collection(            # 有就拿,没有才�
     name="text",
     embedding_function=MyEmbedding()
 )
-# collection.add(                                          # 只在第一次运行时真正"存"进去
-#     documents=["洪崖洞看夜景","解放碑是地标","磁器口有陈麻花"],
-#     ids=["1","2","3"],
-# )
-with open("重庆景点.txt","r",encoding="utf-8") as f:   # 打开存了资料的文件,并阅读
-    content = f.read()        # 阅读一遍这个文件的内容
-    content = content.split("\n")   #  按换行符来切块资料中的内容
-content = [line for line in content if line]   # 过滤掉空行(文件末尾的换行符会产生一个空字符串,空字符串发给阿里云会报错)
-ids = []          #  建一个用来记录id的空列表
-for i,line in enumerate(content):    #  一边遍历切块后的资料,一边报出这是第几个,赋值给变量i
-    ids.append(str(i))  # 依次将i添加进记录ID的列表中,注意
-collection.add(         # 向资料库添加内容
-    documents=content,  # 添加切块后的资料
-    ids = ids,          # 对应的编号
+# ===== 把知识从文件读进来,切分后批量存进向量库 =====
+with open("chongqing_places.txt","r",encoding="utf-8") as f:   # 打开21KB的景点长文
+    text = f.read()                                             # 读成一大段字符串
+
+chunks = chunk(text, 300, 50)     # 重叠切分:每段300字,重叠50字 → 切成31段
+
+ids = []                           # 准备一个空列表装编号
+for i, 段 in enumerate(chunks):    # 一边遍历,一边数"第几个"
+    ids.append(str(i))             # 给每段一个字符串编号
+
+collection.add(                    # 内容 + 编号 一起存
+    documents=chunks,              # 存切好的31段
+    ids=ids,                       # 存对应的31个编号
 )
 #========主程序===========
 while True:
