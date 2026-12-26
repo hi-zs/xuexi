@@ -1,0 +1,21 @@
+<h1>重庆景点问答系统</h1>
+
+
+
+{% if not history%}
+    <p>还没有对话,快来问我吧!</p>
+{% endif %}
+
+{% for msg in history %}
+    <p><b>你:</b>{{msg["问"]}}</p>
+    <p><b>AI:</b>{{msg["答"]}}</p>
+{% endfor %}
+
+{% if error %}
+    <p>{{ error }}</p>
+{% endif %}
+
+<form action="/" method="post">
+    <input name="q" placeholder="问我关于重庆景点的问题">
+    <button>提问</button>
+</form>
