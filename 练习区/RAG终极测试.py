@@ -34,8 +34,9 @@ def chunk(text, chunk_size, overlap):
     step = chunk_size - overlap          # 步长 = 块长 - 重叠量(关键公式)
     result = []                          # 装切好的段
     for start in range(0, len(text), step):   # 起点每次跳"步长"
-        paragraph = text[start : start + chunk_size]   # 从起点切"块长"个字
-        result.append(paragraph)
+        paragraph = text[start : start + chunk_size] # 从起点切"块长"个字
+        if len(paragraph)>=overlap:# 如果切块大于等于重叠量再添加
+            result.append(paragraph)
     return result
 
 def ask_ai(question,context_text):

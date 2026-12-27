@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG 知识回顾思维导图</title>
+<style>
+  :root { --bg:#f7f8fa; --card:#ffffff; --fg:#1f2329; --muted:#8a919c; --border:#e5e8ee; --accent:#4a6cf7; --code-bg:#f0f2f7; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 24px 16px 60px; line-height: 1.6; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+  .legend { font-size: 12px; color: var(--muted); margin-bottom: 20px; display: flex; gap: 16px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.core { background: #f4b860; }
+  .dot.adv { background: #5fb878; }
+
+  .node { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .node-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; cursor: pointer; user-select: none; }
+  .node-head:hover { background: #fafbfc; }
+  .num { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex-shrink: 0; }
+  .node-head h2 { font-size: 15px; font-weight: 600; margin: 0; flex: 1; }
+  .node-head .arrow { color: var(--muted); font-size: 12px; transition: transform .2s; }
+  .node.open .arrow { transform: rotate(90deg); }
+  .node-body { display: none; padding: 0 18px 16px 60px; border-top: 1px dashed var(--border); }
+  .node.open .node-body { display: block; }
+
+  .item { margin: 12px 0; }
+  .item-title { font-size: 14px; font-weight: 600; color: var(--fg); margin: 0 0 4px; }
+  .item-title::before { content: "· "; color: var(--accent); font-weight: 700; }
+  .item-desc { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+  .item-desc b { color: var(--fg); font-weight: 600; }
+  .code { background: var(--code-bg); border-radius: 6px; padding: 8px 12px; font-family: "SF Mono", Consolas, "Courier New", monospace; font-size: 12.5px; color: #c0392b; margin: 4px 0 10px; overflow-x: auto; white-space: pre; line-height: 1.5; }
+  .code .cm { color: #8a919c; }
+  .sub-node { margin-left: 18px; padding-left: 14px; border-left: 2px solid var(--border); margin-top: 8px; }
+
+  .adv .num { background: #5fb878; }
+  .center-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 20px; }
+  .center-card .big { font-size: 24px; font-weight: 700; margin: 0; }
+  .center-card .en { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+  .flow .step { background: var(--code-bg); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(--fg); }
+  .flow .arrow2 { color: var(--muted); font-size: 12px; align-self: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RAG 知识回顾 · 思维导图</h1>
+  <p class="sub">重庆景点/美食问答 · 手写版 → 进阶版 · 按学习步骤展开，点标题可折叠</p>
+  <div class="legend">
+    <span><i class="dot core"></i> 手写核心步骤</span>
+    <span><i class="dot adv"></i> 进阶（改用 Chroma）</span>
+  </div>
+
+  <div class="center-card">
+    <p class="big">RAG（检索增强生成）</p>
+    <p class="en">Retrieval-Augmented Generation</p>
+    <div class="flow">
+      <span class="step">读资料</span><span class="arrow2">→</span>
+      <span class="step">切分</span><span class="arrow2">→</span>
+      <span class="step">向量化</span><span class="arrow2">→</span>
+      <span class="step">存库</span><span class="arrow2">→</span>
+      <span class="step">检索</span><span class="arrow2">→</span>
+      <span class="step">喂给AI</span><span class="arrow2">→</span>
+      <span class="step">回答</span>
+    </div>
+  </div>
+
+  <div class="node open">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">0</div><h2>RAG 是什么</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">核心思想</p>
+        <p class="item-desc">先<b>检索</b>出相关资料，再让 AI <b>基于资料</b>回答，而不是让 AI 凭空瞎编。解决"大模型胡说八道"的问题。</p>
+      </div>
+      <div class="item">
+        <p class="item-title">为什么需要 RAG</p>
+        <p class="item-desc">大模型训练数据是固定的、可能过时；RAG 把<b>自己的资料</b>喂给它，让它回答"你的知识库里的内容"。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">1</div><h2>读 API Key</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">load_key() 函数</p>
+        <p class="item-desc">从 <b>.env</b> 文件里读出 <b>DEEPSEEK</b> 和 <b>DASHSCOPE</b> 两个 key，不把密钥写死在代码里。</p>
+        <div class="code"><span class="cm"># 传进 name，返回对应的 key</span>
+def load_key(name):
+    with open(".env", "r", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith(name + "="):
+                return line.split("=", 1)[1].strip()
+    return ""</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">2</div><h2>文字 → 向量（embedding）</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">get_embedding() 函数</p>
+        <p class="item-desc">调<b>阿里 DashScope</b> 接口，把一段文字变成 <b>1024 维向量</b>（一串数字）。意思相近的文字，向量也相近。</p>
+        <div class="code"><span class="cm"># 向量藏在 result["data"][0]["embedding"] 里</span>
+data = {"model": "text-embedding-v3", "input": text, "dimensions": 1024}
+response = requests.post(url, json=data, headers=headers)
+result = response.json()
+return result["data"][0]["embedding"]</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">3</div><h2>余弦相似度（手写核心）</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">衡量"两个向量有多像"</p>
+        <p class="item-desc">值越接近 <b>1</b> 越相似，越接近 <b>-1</b> 越不相关。这是手写版 RAG 的<b>灵魂</b>，你纯手搓的部分。</p>
+      </div>
+      <div class="item">
+        <p class="item-title">第一步：点积（分子）</p>
+        <p class="item-desc">两个向量<b>对应位置相乘再相加</b>。</p>
+        <div class="code">dot = 0
+for i in range(len(vec1)):
+    dot += vec1[i] * vec2[i]</div>
+      </div>
+      <div class="item">
+        <p class="item-title">第二步：模长（分母）</p>
+        <p class="item-desc">每个向量<b>平方和再开根号</b>，就是它的"长度"。</p>
+        <div class="code">len1 = math.sqrt(sum(v * v for v in vec1))
+len2 = math.sqrt(sum(v * v for v in vec2))</div>
+      </div>
+      <div class="item">
+        <p class="item-title">第三步：相除</p>
+        <p class="item-desc">相似度 = 点积 ÷ (模长1 × 模长2)。</p>
+        <div class="code">return dot / (len1 * len2)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">4</div><h2>建知识库</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">build_knowledge_base() 函数</p>
+        <p class="item-desc">读 txt 文件，每条知识切成一段，转成向量，<b>(原文, 向量)</b> 捆成一个元组存进列表。</p>
+        <div class="code">knowledge = []   <span class="cm"># 存 [(原文, 向量), ...]</span>
+for line in lines:
+    vec = get_embedding(line)
+    knowledge.append((line, vec))</div>
+      </div>
+      <div class="item">
+        <p class="item-title">关键细节：元组捆绑</p>
+        <p class="item-desc">列表一次只能存一个元素，所以用<b>元组 (line, vec)</b> 把"原文"和"向量"捆成一体再存。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">5</div><h2>检索 search()</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">四步：向量化 → 算分 → 排序 → 取 top_k</p>
+        <div class="code"><span class="cm"># 1. 问题也转向量</span>
+query_vec = get_embedding(query)
+scored = []
+<span class="cm"># 2. 逐条知识与问题算相似度</span>
+for text, vec in knowledge:
+    score = cosine_similarity(query_vec, vec)
+    scored.append((score, text))
+<span class="cm"># 3. 按分数从高到低排序</span>
+scored.sort(reverse=True)
+<span class="cm"># 4. 取最相关的 top_k 条</span>
+return scored[:top_k]</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">6</div><h2>调大模型 ask_ai()</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">把资料拼进提示词</p>
+        <p class="item-desc">检索到的资料用 <b>\n 拼成一大段</b>，塞进 <b>system 提示词</b>，并加上"资料没有别乱编"的约束。</p>
+        <div class="code">context = "\n".join(context_texts)
+system_content = (
+    "你是重庆景点导游，请根据下面提供的资料回答问题，"
+    "资料里没有的内容不要乱编，可以说不知道。\n\n"
+    "[参考资料]\n" + context
+)</div>
+      </div>
+      <div class="item">
+        <p class="item-title">发请求，取答案</p>
+        <div class="code">data = {"model": "deepseek-chat", "messages": messages}
+response = requests.post(url, json=data, headers=headers)
+return response.json()["choices"][0]["message"]["content"]</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">7</div><h2>主程序</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">while True 循环</p>
+        <p class="item-desc">一直等你输入问题，输入"<b>退出</b>"才 break 结束。</p>
+        <div class="code">while True:
+    question = input("你：")
+    if question == "退出":
+        break
+    results = search(question, knowledge, top_k=3)
+    context_texts = [text for score, text in results]
+    answer = ask_ai(question, context_texts)
+    print("AI 回答：", answer)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="node adv">
+    <div class="node-head" onclick="toggle(this.parentNode)">
+      <div class="num">8</div><h2>进阶：改用 Chroma 库</h2><span class="arrow">▶</span>
+    </div>
+    <div class="node-body">
+      <div class="item">
+        <p class="item-title">为什么进阶</p>
+        <p class="item-desc">手写版"存列表 + 手写余弦相似度"在数据量大时慢、且要自己管理。Chroma 帮你<b>自动向量化、自动算相似度</b>。</p>
+      </div>
+      <div class="item">
+        <p class="item-title">建库（硬盘版）</p>
+        <div class="code">client = chromadb.PersistentClient(path="我的知识库")
+collection = client.get_or_create_collection(
+    name="text", embedding_function=MyEmbedding())</div>
+      </div>
+      <div class="item">
+        <p class="item-title">存数据</p>
+        <p class="item-desc">add 会自动把 documents 向量化存进去，id 给每条编号。</p>
+        <div class="code">collection.add(documents=chunks, ids=ids)</div>
+      </div>
+      <div class="item">
+        <p class="item-title">查询</p>
+        <p class="item-desc">query 自动把问题向量化、自动算相似度、返回最相关 n 条。</p>
+        <div class="code">result = collection.query(query_texts=[question], n_results=2)
+context_text = result["documents"][0]</div>
+      </div>
+      <div class="item">
+        <p class="item-title">MyEmbedding 三个方法（接口约定）</p>
+        <p class="item-desc"><b>name()</b> 返回名字（持久化对齐用）、<b>__call__</b> 存时批量翻译、<b>embed_query</b> 查时翻译问题。Chroma 只认这三个"接头暗号"。</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(node) {
+    node.classList.toggle('open');
+  }
+</script>
+</body>
+</html>

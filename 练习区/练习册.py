@@ -98,20 +98,33 @@ import numbers
 # 默写 search 里"排序 + 取前3"那两行
 
 # 切片函数,按步长,重叠量来切
-def split_by_size(text, chunk_size=300, overlap=50):
-    chunks = []
-    step = chunk_size - overlap
-    start = 0
-    while start < len(text):
-        end = start + chunk_size
-        chunks.append(text[start:end])
-        start += step
-    return chunks
+# def split_by_size(text, chunk_size=300, overlap=50):
+#     chunks = []
+#     step = chunk_size - overlap
+#     start = 0
+#     while start < len(text):
+#         end = start + chunk_size
+#         chunks.append(text[start:end])
+#         start += step
+#     return chunks
+#
+# # 测试：造一段 1000 字的文字（用"啊"字重复）
+# test_text = "重庆火锅真好吃" * 150   # 7个字 × 150 = 1050字
+#
+# chunks = split_by_size(test_text)
+# print("一共切了", len(chunks), "块")
+# for i, c in enumerate(chunks):
+#     print(f"第{i+1}块：长度{len(c)}字，开头：{c[:10]}...")
 
-# 测试：造一段 1000 字的文字（用"啊"字重复）
-test_text = "重庆火锅真好吃" * 150   # 7个字 × 150 = 1050字
-
-chunks = split_by_size(test_text)
-print("一共切了", len(chunks), "块")
-for i, c in enumerate(chunks):
-    print(f"第{i+1}块：长度{len(c)}字，开头：{c[:10]}...")
+# def chunk(text, chunk_size, overlap):
+#     step = chunk_size - overlap
+#     paragraph = []
+#     for i in range(0, len(text), step):
+#         piece = text[i:i + chunk_size]
+#         if len(piece)>=overlap:
+#             paragraph.append(piece)
+#     return paragraph
+#
+# text = "ABCDEFGHIJ"
+# chunks = chunk(text,5,2)
+# print(chunks)
