@@ -27,3 +27,6 @@ vectors.json
 
 # 其他 txt 仍忽略
 *.txt
+
+# 聊天记录数据（运行时生成，含私人对话，不提交）
+chat.json
