@@ -2,3 +2,4 @@ chromadb
 requests
 
 flask
+markdown

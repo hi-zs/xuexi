@@ -1,6 +1,7 @@
 import requests
 import json
 import chromadb
+import markdown
 
 def load_key(name):
     with open(".env", "r", encoding="utf-8") as f:
@@ -85,7 +86,8 @@ def answer(question):
     )
     context_text = result["documents"][0]   # 取出那2段资料
     answer_text = ask_ai(question, context_text)  # 资料+问题 → 问AI
-    return answer_text             # 返回答案
+    html = markdown.markdown(answer_text)
+    return html            # 返回答案
 
 
 # 顶层（谁 import 都执行，所以谁都能拿到 collection）
