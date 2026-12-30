@@ -27,7 +27,7 @@ def home(): # 首页运行的函数
         if q =="":
             error = "请输入问题"
         else:
-            ai = answer(q)  # 回答设为变量ai,来自把q交给answer函数计算出的结果
+            ai = answer(q,history)  # 回答设为变量ai,来自把q交给answer函数计算出的结果
             history.append({"问": q, "答": ai})   # 在列表里添加这一问一答
             with open(filename, "w", encoding="utf-8") as f:  # 写回"这个人自己的文件"
                 json.dump(history, f, ensure_ascii=False)

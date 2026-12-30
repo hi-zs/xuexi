@@ -3,6 +3,8 @@ import json
 import chromadb
 import markdown
 
+
+
 def load_key(name):
     with open(".env", "r", encoding="utf-8") as f:
         for line in f:
@@ -28,7 +30,7 @@ def get_embedding(text):
     result = json.loads(response.text)
     return result["data"][0]["embedding"]
 
-def ask_ai(question, context_text):
+def ask_ai(question, context_text,history):
     context = "\n".join(context_text)
     system_content = (
         "你是重庆景点导游,请根据下面提供的资料回答问题,"
@@ -42,8 +44,12 @@ def ask_ai(question, context_text):
     }
     message = [
         {"role": "system", "content": system_content},
-        {"role": "user", "content": question},
     ]
+    recent = history[-4:]
+    for item in recent:
+        message.append({"role": "user", "content": item["问"]})
+        message.append({"role": "assistant", "content": item["答"]})
+    message.append({"role": "user", "content": question})
     data = {
         "model": "deepseek-chat",
         "messages": message,
@@ -79,13 +85,13 @@ def chunk(text,chunk_size,overlap):
             paragraph.append(piece)
     return paragraph
 
-def answer(question):
+def answer(question,history):
     result = collection.query(     # 拿问题去向量库里查
         query_texts=[question],
         n_results=2                # 取最相关的2段资料
     )
     context_text = result["documents"][0]   # 取出那2段资料
-    answer_text = ask_ai(question, context_text)  # 资料+问题 → 问AI
+    answer_text = ask_ai(question, context_text,history)  # 资料+问题 → 问AI
     html = markdown.markdown(answer_text)
     return html            # 返回答案
 
