@@ -3,3 +3,6 @@ requests
 
 flask
 markdown
+fastapi
+uvicorn
+itsdangerous
